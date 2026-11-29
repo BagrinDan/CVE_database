@@ -1,0 +1,70 @@
+name: Build and deploy to Azure 
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "smart_proxy_/**"
+      - "data_warehouse_/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+# ===========
+# SMART PROXY
+# ===========
+jobs:
+  smart-proxy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin 
+          java-version: "21"
+          cache: maven 
+      
+      - name: Build smart-proxy.jar 
+        working-directory: smart-proxy
+        run: mvn -B clean package -DskipTests 
+
+      - name: Deploy to Azure (smart_proxy)
+        uses: azure/webapps-deploy@v3
+        with: 
+          app-name: ${{ vars.AZURE_PROXY_APP }} # !!!
+          publish-profile: ${{ secrets.AZURE_PROXY_PUBLISH_PROFILE }} # !!!
+          package: smart-proxy_/target/smart-proxy.jar
+
+# ==============
+# DATA WAREHOUSE
+# ============== 
+
+  data-warehouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven 
+
+      # тесты
+      - name: Build data-warehouse.jar 
+        working-directory: data-warehouse
+        run: mvn -B clean package -DskipTests 
+
+      - name: Deploy to Azure (DW 1)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_DW1_APP }}
+          publish-profile: ${{ secrets.AZURE_DW1_PUBLISH_PROFILE }}
+          package: data_warehouse/target/data-warehouse.jar
+
+      - name: Deploy to Azure (DW 2)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_DW2_APP }}
+          publish-profile: ${{ secrets.AZURE_DW2_PUBLISH_PROFILE }}
+          package: data_warehouse/target/data-warehouse.jar

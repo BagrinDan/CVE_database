@@ -16,29 +16,32 @@ public class RedisDB implements CacheDatabase{
     private final int port;
     private final String password;
     private final int db;
+    private final boolean ssl;
 
-    public RedisDB(String address, int port, String password, int db) {
+    public RedisDB(String address, int port, String password, int db, boolean ssl) {
         this.address = address;
         this.port = port;
         this.password = password;
         this.db = db;
+        this.ssl = ssl;
     }
 
     public JedisPooled initClient() {
-        logger.info(String.format("Address: %s, port: %d, password: %s, db: %d", address, port, password, db));
-
         String host = "localhost";
 
         if (address != null && address.contains(":")) {
-            String[] parts = address.split(":");
-            host = parts[0];
+            host = address.split(":")[0];
         } else if (address != null && !address.isEmpty()) {
             host = address;
         }
 
+        // Пароль в лог не пишем — логи App Service видны в портале
+        logger.info(String.format("Redis -> %s:%d, db: %d, ssl: %b", host, port, db, ssl));
+
         JedisClientConfig config = DefaultJedisClientConfig.builder()
                 .password((password != null && !password.isEmpty()) ? password : null)
                 .database(db)
+                .ssl(ssl)
                 .build();
 
         return new JedisPooled(new HostAndPort(host, port), config);
@@ -65,9 +68,5 @@ public class RedisDB implements CacheDatabase{
 
     public int getPort() {
         return port;
-    }
-
-    public String getPassword() {
-        return password;
     }
 }
