@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "smart_proxy_/**"
-      - "data_warehouse_/**"
+      - "data_warehouse/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
@@ -16,16 +16,16 @@ jobs:
   smart-proxy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin 
           java-version: "21"
           cache: maven 
       
       - name: Build smart-proxy.jar 
-        working-directory: smart-proxy
+        working-directory: smart_proxy_
         run: mvn -B clean package -DskipTests 
 
       - name: Deploy to Azure (smart_proxy)
@@ -33,7 +33,7 @@ jobs:
         with: 
           app-name: ${{ vars.AZURE_PROXY_APP }} # !!!
           publish-profile: ${{ secrets.AZURE_PROXY_PUBLISH_PROFILE }} # !!!
-          package: smart-proxy_/target/smart-proxy.jar
+          package: smart_proxy_/target/smart-proxy.jar
 
 # ==============
 # DATA WAREHOUSE
@@ -42,9 +42,9 @@ jobs:
   data-warehouse:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -52,7 +52,7 @@ jobs:
 
       # тесты
       - name: Build data-warehouse.jar 
-        working-directory: data-warehouse
+        working-directory: data_warehouse
         run: mvn -B clean package -DskipTests 
 
       - name: Deploy to Azure (DW 1)
